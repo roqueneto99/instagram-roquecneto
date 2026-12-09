@@ -1,5 +1,5 @@
 {
-  "status": "aprovado",
+  "status": "publicado",
   "imagens": [
     "01.jpg",
     "02.jpg",
@@ -14,6 +14,12 @@
   ],
   "legenda": "Eram 5 agentes. Agora é uma empresa.\n\nLembra da série com Jarvis, Karen, Sexta-Feira, Visão e Edith? Eles cresceram. No AprovaMais, cada um virou líder de uma área, com a própria equipe de especialistas. E chegaram três líderes novos: Verônica no jurídico, E.V. no crescimento e Griot na gestão de projetos.\n\nSão 51 agentes de IA. Eu converso só com os 8 líderes.\n\nFunciona assim: eu peço, o líder chama os especialistas da área, a equipe analisa e um crítico procura o furo antes de qualquer coisa chegar em mim. Se o crítico veta, volta para a equipe.\n\nTudo isso roda só no Claude Code, sem outra ferramenta. Se você quiser montar a sua:\n\n1. Comece pequeno. Um líder por área, cada um com um arquivo de instruções dizendo o que faz e o que não pode fazer.\n2. Dê a cada líder poucos especialistas, cada um com uma tarefa só. No Claude Code, eles são subagentes.\n3. Ponha um crítico em toda equipe. A função dele é discordar.\n4. Escreva as regras do que só você aprova. No meu caso: dinheiro, aluno e produção.\n\nA IA analisa e propõe, quem decide sou eu.\n\nDaqui a duas semanas eu conto aqui se valeu.\n\nVocê colocaria uma equipe de IA para trabalhar com você?\n\n#inteligenciaartificial #agentesdeia #claudecode #ia #produtividade #empreendedorismo",
   "linkedin": {
-    "status": "aprovado"
-  }
+    "status": "publicado",
+    "urn": "urn:li:ugcPost:7536459873283325953",
+    "link": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7536459873283325953/",
+    "publicado_em": "2026-12-09T16:00:54+00:00"
+  },
+  "media_id": "18174264280510418",
+  "link": "https://www.instagram.com/p/Dgu9YC9kZ2b/",
+  "publicado_em": "2026-12-09T16:00:52+00:00"
 }
