@@ -1,5 +1,5 @@
 {
-  "status": "aprovado",
+  "status": "publicado",
   "imagens": [
     "01.jpg",
     "02.jpg",
@@ -10,6 +10,12 @@
   ],
   "legenda": "A assinatura é a mesma. O retorno, não.\n\nDuas pessoas pagam o mesmo plano de IA no fim do mês. Uma sai com uma foto divertida pro story. A outra sai com a tarde livre, porque a análise que ia levar horas ficou pronta enquanto ela almoçava.\n\nA fatura não mostra essa diferença. Mas ela está lá.\n\nAcho ótimo que a IA tenha virado brincadeira. É assim que muita gente perde o medo. O problema é quando a brincadeira vira o teto.\n\nUm teste simples: pensa na tarefa mais chata da sua semana, aquela que você sempre empurra pra sexta. Ela já passou pela IA?\n\nMe conta nos comentários qual é a sua.\n\n#InteligenciaArtificial #IA #Economia #Produtividade #IANaPratica",
   "linkedin": {
-    "status": "aprovado"
-  }
+    "status": "publicado",
+    "urn": "urn:li:ugcPost:7540459642418540544",
+    "link": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7540459642418540544/",
+    "publicado_em": "2026-12-20T16:54:33+00:00"
+  },
+  "media_id": "18138784462683203",
+  "link": "https://www.instagram.com/p/DhLYQbIEfAf/",
+  "publicado_em": "2026-12-20T16:54:32+00:00"
 }
