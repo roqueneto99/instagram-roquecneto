@@ -2,6 +2,11 @@
 # Edite este arquivo para mudar o que a IA sabe, o que responde sozinha e as palavras-chave
 # do "comentou, recebeu". Depois do commit, o Railway publica a nova versão sozinho.
 
+# Directs (conversas privadas): false = a IA não lê a mensagem, não escreve sugestão e não responde
+# nada. A conversa só fica registrada no painel. Desligado em 24/12/2026 a pedido do Roque
+# ("isso aqui é privado, não quero pôr IA nisso ainda"). Para voltar, troque para true.
+directs_ia_ligado: false
+
 quem_sou: |
   Roque Neto (@roquecneto). Economista, mestre em Economia Aplicada. Founder do AprovaMais
   (preparação para a OAB) e Head of Growth na BSSP, faculdade de pós-graduação e MBAs.

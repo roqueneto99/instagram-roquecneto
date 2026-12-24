@@ -35,7 +35,7 @@ def falsos(monkeypatch):
     monkeypatch.setattr(meta, "_req", req)
     # resposta da IA a comentário fica desligada nos testes, a não ser nos que ligam com _liga_ia
     reais = ia.regras()
-    monkeypatch.setattr(ia, "regras", lambda: {**reais, "responder_comentarios_ligado": False})
+    monkeypatch.setattr(ia, "regras", lambda: {**reais, "responder_comentarios_ligado": False, "directs_ia_ligado": True})
     monkeypatch.setattr(A, "avisar", lambda *a, **k: None)
     yield
 
@@ -161,7 +161,7 @@ def test_comentou_recebeu(cli, monkeypatch):
 
 def _liga_ia(monkeypatch, av):
     r = ia.regras()
-    monkeypatch.setattr(ia, "regras", lambda: {**r, "comentou_recebeu_ligado": False, "responder_comentarios_ligado": True,
+    monkeypatch.setattr(ia, "regras", lambda: {**r, "comentou_recebeu_ligado": False, "responder_comentarios_ligado": True, "directs_ia_ligado": True,
                                                "comentarios_limite_dia": 2})
     monkeypatch.setattr(ia, "avaliar_comentario", lambda texto, legenda="", cliente=None, posts=None: av)
 
@@ -225,6 +225,15 @@ def test_limite_diario_de_respostas(cli, monkeypatch):
 def test_base_entra_no_pedido_da_karen():
     sis = ia._sistema_comentario(ia.regras())
     assert "Prompt pronto não resolve" in sis and "—" not in ia.base()
+
+
+def test_direct_sem_ia(cli, monkeypatch):
+    r = ia.regras()
+    monkeypatch.setattr(ia, "regras", lambda: {**r, "directs_ia_ligado": False})
+    monkeypatch.setattr(ia, "sugerir", lambda *a, **k: pytest.fail("a IA não pode ler direct"))
+    dm(cli, "priv1", "oi Roque, tudo bem?", sender="8801")
+    assert not [e for e in ENVIADOS if e[1].endswith("/messages")]
+    assert not [x for x in db.pendentes() if x["igsid"] == "8801"]
 
 
 def test_lista_de_posts_para_citar(monkeypatch):

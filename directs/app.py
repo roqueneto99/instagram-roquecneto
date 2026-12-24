@@ -152,6 +152,8 @@ def tratar_mensagem(conta, ev):
         return
 
     r = ia.regras()
+    if not r.get("directs_ia_ligado", True):
+        return  # direct é privado: a IA não lê, não sugere e não responde (pedido do Roque, 24/12/2026)
     sug = ia.sugerir(db.historico(igsid), nome=(ct["nome"] or "").split(" ")[0] or None)
     cat = r["categorias"][sug["categoria"]]
     modo = db.get("modo", "rascunho")
