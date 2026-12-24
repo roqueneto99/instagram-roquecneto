@@ -92,6 +92,29 @@ def legenda_midia(media_id):
         return ""
 
 
+_POSTS = {"quando": 0, "lista": []}
+
+
+def posts_publicados(validade=3600):
+    """Posts do perfil (id, título = primeira linha da legenda, tipo). Guardado por 1 hora,
+    para a Karen citar só post que existe."""
+    if _POSTS["lista"] and time.time() - _POSTS["quando"] < validade:
+        return _POSTS["lista"]
+    try:
+        dados = _req("GET", f"{ig_id()}/media", params={"fields": "id,caption,media_type", "limit": 60})
+    except ErroMeta:
+        return _POSTS["lista"]
+    lista = []
+    for m in dados.get("data", []) if isinstance(dados, dict) else []:
+        linhas = [x.strip() for x in (m.get("caption") or "").splitlines() if x.strip()]
+        if not linhas or linhas[0].startswith("#"):
+            continue
+        tipo = "vídeo" if m.get("media_type") == "VIDEO" else "post"
+        lista.append({"id": str(m.get("id")), "titulo": linhas[0][:90], "tipo": tipo})
+    _POSTS.update(quando=time.time(), lista=lista)
+    return lista
+
+
 def perfil(igsid):
     try:
         return _req("GET", igsid, params={"fields": "name,username"})

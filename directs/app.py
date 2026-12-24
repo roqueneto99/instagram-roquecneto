@@ -239,7 +239,8 @@ def responder_duvida(cid, midia, igsid, user, texto, parent_id=None):
         return
     if parent_id or len(texto.strip()) < 8:
         return  # resposta dentro de uma conversa ou comentário curto demais: não entra
-    av = ia.avaliar_comentario(texto, meta.legenda_midia(midia) if midia else "")
+    outros = [p for p in meta.posts_publicados() if p["id"] != str(midia)]  # não cita o próprio post
+    av = ia.avaliar_comentario(texto, meta.legenda_midia(midia) if midia else "", posts=outros)
     if av["acao"] == "ignorar":
         return
     resposta = av["resposta"]

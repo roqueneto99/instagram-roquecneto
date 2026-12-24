@@ -163,7 +163,7 @@ def _liga_ia(monkeypatch, av):
     r = ia.regras()
     monkeypatch.setattr(ia, "regras", lambda: {**r, "comentou_recebeu_ligado": False, "responder_comentarios_ligado": True,
                                                "comentarios_limite_dia": 2})
-    monkeypatch.setattr(ia, "avaliar_comentario", lambda texto, legenda="", cliente=None: av)
+    monkeypatch.setattr(ia, "avaliar_comentario", lambda texto, legenda="", cliente=None, posts=None: av)
 
 
 def test_duvida_em_comentario_desligado(cli, monkeypatch):
@@ -220,6 +220,20 @@ def test_limite_diario_de_respostas(cli, monkeypatch):
     for i in range(4):
         comentario(cli, f"l{i}", "Como eu começo a usar IA no trabalho?", de=str(400 + i))
     assert len([e for e in ENVIADOS if e[1].endswith("/replies")]) == 2
+
+
+def test_lista_de_posts_para_citar(monkeypatch):
+    meta._POSTS.update(quando=0, lista=[])
+    monkeypatch.setattr(meta, "_req", lambda m, c, **k: {"data": [
+        {"id": "1", "caption": "Pare de usar prompt pronto.\n\nresto", "media_type": "VIDEO"},
+        {"id": "2", "caption": "#so #hashtag", "media_type": "IMAGE"},
+        {"id": "3", "media_type": "CAROUSEL_ALBUM"},
+        {"id": "4", "caption": "Como nasce um agente de IA?", "media_type": "CAROUSEL_ALBUM"}]})
+    lista = meta.posts_publicados()
+    assert [p["id"] for p in lista] == ["1", "4"] and lista[0]["tipo"] == "vídeo"
+    txt = ia._lista_posts(lista)
+    assert '- vídeo: "Pare de usar prompt pronto."' in txt and '- post: "Como nasce um agente de IA?"' in txt
+    meta._POSTS.update(quando=0, lista=[])
 
 
 def test_resposta_com_link_ou_vazia_nao_sai_sozinha():

@@ -110,6 +110,12 @@ Quem é o Roque:
 Estilo da resposta:
 {r['estilo']}
 (A regra de não dizer que é IA vale para direct. Aqui, nos comentários, você é assumidamente a IA.)
+Citar post do perfil: se a lista "Posts do perfil" tiver um post que trata claramente do assunto
+da pergunta, termine com uma frase curta indicando esse post, com o tipo e o título exatamente
+como está na lista, entre aspas. Exemplo: Tem um vídeo aqui no perfil sobre isso: "Título".
+No máximo um post por resposta. Só cite post que está na lista, nunca invente título, e não
+cite se a relação for fraca. Essa frase não conta no limite de 220 caracteres.
+
 Seja bem objetivo: vá direto à resposta, sem introdução, sem repetir a pergunta e sem fechar com
 convite ou pergunta de volta. No máximo 2 frases curtas e 220 caracteres. Sem link, sem hashtag, sem prometer nada em nome do Roque
 além de "ele vai ver e responder". Não cite preço, plano ou número que possa ter mudado.
@@ -125,7 +131,13 @@ Responda SOMENTE com um JSON:
   "motivo": "<uma frase curta para o Roque>"}}"""
 
 
-def avaliar_comentario(texto, legenda="", cliente=None):
+def _lista_posts(posts):
+    if not posts:
+        return "(nenhum)"
+    return "\n".join(f'- {p["tipo"]}: "{p["titulo"]}"' for p in posts[:50])
+
+
+def avaliar_comentario(texto, legenda="", cliente=None, posts=None):
     """Decide o que fazer com um comentário público. Devolve dict com acao, resposta, motivo."""
     r = regras()
     if cliente is None:
@@ -133,7 +145,9 @@ def avaliar_comentario(texto, legenda="", cliente=None):
         cliente = anthropic.Anthropic()
     msg = cliente.messages.create(
         model=MODELO, max_tokens=400, system=_sistema_comentario(r),
-        messages=[{"role": "user", "content": f"Legenda do post:\n{legenda[:1500]}\n\nComentário:\n{texto[:800]}"}],
+        messages=[{"role": "user", "content": f"Legenda do post onde o comentário foi feito:\n{legenda[:1500]}\n\n"
+                   f"Posts do perfil (outros posts, para citar se tiver a ver):\n{_lista_posts(posts)}\n\n"
+                   f"Comentário:\n{texto[:800]}"}],
     )
     bruto = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")
     m = re.search(r"\{.*\}", bruto, re.S)
@@ -143,7 +157,7 @@ def avaliar_comentario(texto, legenda="", cliente=None):
         dados = {}
     acao = dados.get("acao") if dados.get("acao") in ("responder", "avisar", "ignorar") else "avisar"
     resposta = _limpar(dados.get("resposta") or "")
-    if len(resposta) > 320 or "http" in resposta.lower():
+    if len(resposta) > 420 or "http" in resposta.lower():
         acao, resposta = "avisar", ""  # longa demais ou com link: não sai, vai para o Roque
     if acao == "responder" and not resposta:
         acao = "avisar"
