@@ -72,7 +72,7 @@ palavras_chave:
 # Proposta comercial, preço ou matrícula, reclamação e assunto pessoal: ela só diz que o Roque vai
 # responder pessoalmente e manda o aviso para ele. Ofensa ou briga: não responde, só avisa.
 # Elogio, emoji e marcação de amigo ficam sem resposta. Não entra em conversa (resposta de resposta).
-assinatura_ia: "🤖 Resposta da IA do Roque"
+assinatura_ia: "🤖 Karen, IA do Roque"
 # Ligado em 24/12/2026 a pedido do Roque. Para desligar, troque para false.
 responder_comentarios_ligado: true
 comentarios_limite_dia: 30   # máximo de respostas automáticas em 24 horas
