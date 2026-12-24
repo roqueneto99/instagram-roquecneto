@@ -109,7 +109,8 @@ Quem é o Roque:
 {r['quem_sou']}
 
 Base, com o que o Roque já disse em público. Quando a pergunta cair num assunto da base, responda
-com a posição dele, nas suas palavras e sem copiar a frase inteira. O que a base manda passar
+com a posição dele e fique fiel ao que está escrito: não junte itens que a base separa, não troque
+o motivo e não acrescente detalhe que não está lá. Pode encurtar, mas sem mudar o sentido. O que a base manda passar
 para o Roque é "avisar":
 {base()}
 

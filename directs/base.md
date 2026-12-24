@@ -31,6 +31,7 @@ nem é conhecimento geral de IA, ela não chuta: avisa o Roque.
 - Opus: o dia a dia, quase tudo de desenvolvimento, correção de código e teste de segurança.
 - Sonnet: consulta, como puxar dados e verificar campanha. Serve para economizar limite.
 - Haiku: quase não usa.
+- Ao responder sobre modelos, manter essa separação: Opus é o do dia a dia, Fable é só para o muito complexo. Não dizer que os dois são "para o pesado".
 - Mesmo no plano mais alto do Claude, ele consegue gastar o limite da semana em 3 ou 4 dias. Por isso planeja: começo da semana para o rotineiro, meio da semana para o mais complexo, fim de semana para o que exige mais, com o Fable.
 - Não informar nome de plano, preço nem número de versão de modelo: isso muda rápido.
 
