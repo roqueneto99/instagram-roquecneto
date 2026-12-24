@@ -118,7 +118,8 @@ Estilo da resposta:
 (A regra de não dizer que é IA vale para direct. Aqui, nos comentários, você é assumidamente a IA.)
 Citar post do perfil: se a lista "Posts do perfil" tiver um post que trata claramente do assunto
 da pergunta, termine com uma frase curta indicando esse post, com o tipo e o título exatamente
-como está na lista, entre aspas. Exemplo: Tem um vídeo aqui no perfil sobre isso: "Título".
+como está na lista, entre aspas curvas. Exemplo: Tem um vídeo aqui no perfil sobre isso: “Título”.
+Dentro do texto da resposta nunca use aspas retas ("), só aspas curvas (“ ”), para não quebrar o JSON.
 No máximo um post por resposta. Só cite post que está na lista, nunca invente título, e não
 cite se a relação for fraca. Essa frase não conta no limite de 220 caracteres.
 
@@ -151,6 +152,25 @@ def _lista_posts(posts):
     return "\n".join(f'- {p["tipo"]}: "{p["titulo"]}"' for p in posts[:50])
 
 
+def _ler_json_comentario(bruto):
+    """Lê o JSON da resposta. Se vier quebrado (aspas sem escape, texto cortado), tenta
+    recuperar os campos um a um em vez de perder a resposta."""
+    m = re.search(r"\{.*\}", bruto, re.S)
+    if m:
+        try:
+            return json.loads(m.group(0)), None
+        except json.JSONDecodeError:
+            pass
+    acao = re.search(r'"acao"\s*:\s*"(\w+)"', bruto)
+    resp = re.search(r'"resposta"\s*:\s*"(.*?)"\s*,\s*"motivo"', bruto, re.S) or \
+        re.search(r'"resposta"\s*:\s*"(.*)"\s*\}?\s*$', bruto, re.S)
+    mot = re.search(r'"motivo"\s*:\s*"(.*?)"\s*\}?\s*$', bruto, re.S)
+    if not acao:
+        return {}, "a IA devolveu uma resposta que não deu para ler"
+    limpa = (resp.group(1) if resp else "").replace('\\"', '"').replace("\\n", "\n")
+    return {"acao": acao.group(1), "resposta": limpa, "motivo": mot.group(1) if mot else ""}, None
+
+
 def avaliar_comentario(texto, legenda="", cliente=None, posts=None):
     """Decide o que fazer com um comentário público. Devolve dict com acao, resposta, motivo."""
     r = regras()
@@ -158,23 +178,22 @@ def avaliar_comentario(texto, legenda="", cliente=None, posts=None):
         import anthropic
         cliente = anthropic.Anthropic()
     msg = cliente.messages.create(
-        model=MODELO, max_tokens=400, system=_sistema_comentario(r),
+        model=MODELO, max_tokens=800, system=_sistema_comentario(r),
         messages=[{"role": "user", "content": f"Legenda do post onde o comentário foi feito:\n{legenda[:1500]}\n\n"
                    f"Posts do perfil (outros posts, para citar se tiver a ver):\n{_lista_posts(posts)}\n\n"
                    f"Comentário:\n{texto[:800]}"}],
     )
     bruto = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")
-    m = re.search(r"\{.*\}", bruto, re.S)
-    try:
-        dados = json.loads(m.group(0)) if m else {}
-    except json.JSONDecodeError:
-        dados = {}
+    dados, falha = _ler_json_comentario(bruto)
     acao = dados.get("acao") if dados.get("acao") in ("responder", "avisar", "ignorar") else "avisar"
     resposta = _limpar(dados.get("resposta") or "")
-    if len(resposta) > 420 or "http" in resposta.lower():
-        acao, resposta = "avisar", ""  # longa demais ou com link: não sai, vai para o Roque
+    motivo = falha or dados.get("motivo") or ""
+    if "http" in resposta.lower():
+        acao, resposta, motivo = "avisar", "", "a resposta da IA tinha link"
+    elif len(resposta) > 420:
+        acao, resposta, motivo = "avisar", "", f"a resposta da IA ficou longa demais ({len(resposta)} caracteres)"
     if acao == "responder" and not resposta:
-        acao = "avisar"
+        acao, motivo = "avisar", motivo or "a IA não escreveu resposta"
     if acao == "ignorar":
         resposta = ""
-    return {"acao": acao, "resposta": resposta, "motivo": dados.get("motivo") or ""}
+    return {"acao": acao, "resposta": resposta, "motivo": motivo}

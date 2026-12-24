@@ -256,6 +256,8 @@ def responder_duvida(cid, midia, igsid, user, texto, parent_id=None):
         except meta.ErroMeta as e:
             status, erro = "erro", str(e)
             avisar("Não consegui responder um comentário", f"@{user}: {e}"[:300])
+    if status == "para_voce" and not erro:
+        erro = av["motivo"][:200] or None  # aparece no painel: por que ficou para o Roque
     db.salvar_comentario(cid, midia, igsid, user, texto, "IA", status, erro, resposta=publicada)
     if av["acao"] == "avisar":
         avisar(f"Comentário de @{user} para você responder", f"{texto[:200]}\n({av['motivo'][:120]})")

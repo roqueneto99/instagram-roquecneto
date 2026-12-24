@@ -253,6 +253,12 @@ def test_resposta_com_link_ou_vazia_nao_sai_sozinha():
     assert ia.avaliar_comentario("x?", cliente=Falso('{"acao":"responder","resposta":"veja https://x.com"}'))["acao"] == "avisar"
     assert ia.avaliar_comentario("x?", cliente=Falso('{"acao":"responder","resposta":""}'))["acao"] == "avisar"
     assert ia.avaliar_comentario("x?", cliente=Falso("sem json"))["acao"] == "avisar"
+    quebrado = '{"acao": "responder", "resposta": "Tem um vídeo aqui no perfil sobre isso: "Pare de usar prompt pronto".", "motivo": "simples"}'
+    rq = ia.avaliar_comentario("x?", cliente=Falso(quebrado))
+    assert rq["acao"] == "responder" and "Pare de usar prompt pronto" in rq["resposta"]
+    cortado = '{"acao": "responder", "resposta": "Uma pasta por projeto e um arquivo de índice."'
+    assert ia.avaliar_comentario("x?", cliente=Falso(cortado))["acao"] == "responder"
+    assert "não deu para ler" in ia.avaliar_comentario("x?", cliente=Falso("sem json"))["motivo"]
     ok = ia.avaliar_comentario("x?", cliente=Falso('{"acao":"responder","resposta":"Sim — funciona."}'))
     assert ok["acao"] == "responder" and "—" not in ok["resposta"]
 
