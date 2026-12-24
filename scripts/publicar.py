@@ -156,7 +156,16 @@ def publicar(pasta, post):
             params = {"media_type": "STORIES", "image_url": url}
         if tipo == "reels":
             params.update(caption=post.get("legenda", ""), share_to_feed="true")
-        criacao = _criar_item(ig, **params)
+        capa = post.get("capa") if tipo == "reels" else None
+        if capa and (pasta / capa).is_file():
+            # capa é enfeite: se a Meta recusar, o vídeo sai sem ela em vez de dar erro
+            try:
+                criacao = _criar_item(ig, cover_url=_escolher_url(bases, f"{rel}/{capa}"), **params)
+            except ErroPost as e:
+                print(f"capa recusada, publicando sem capa: {e}")
+                criacao = _criar_item(ig, **params)
+        else:
+            criacao = _criar_item(ig, **params)
         _aguardar_pronto(criacao, limite_s=900)
         media_id = _publicar_container(ig, criacao)
         try:

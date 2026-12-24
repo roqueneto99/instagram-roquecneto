@@ -1,0 +1,12 @@
+{
+  "status": "aprovado",
+  "tipo": "reels",
+  "video": "video.mp4",
+  "legenda": "Sua IA está lenta? Falta um arquivo de índice.\n\nÉ um texto simples dentro da pasta, dizendo o que tem ali e onde está cada coisa. A IA lê esse arquivo antes de sair procurando.\n\nPeça assim: \"crie um arquivo de índice para esta pasta\".\n\nVocê já usa um arquivo assim?\n\n#inteligenciaartificial #ia #claude #automacao #produtividade",
+  "capa": "capa.jpg",
+  "agendado_para": "2026-12-29T18:30:00-03:00",
+  "linkedin": {
+    "status": "aprovado",
+    "agendado_para": "2026-12-29T18:30:00-03:00"
+  }
+}
