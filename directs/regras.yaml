@@ -68,8 +68,8 @@ palavras_chave:
 # Só responde pergunta simples sobre IA ou sobre o post, em até 2 frases, sem link e sem preço.
 # O resto (dúvida difícil, pergunta pessoal, proposta, crítica) ela não responde: avisa o Roque.
 # Elogio, emoji e marcação de amigo ficam sem resposta. Não entra em conversa (resposta de resposta).
-# false = desligado. Para ligar, troque para true.
-responder_comentarios_ligado: false
+# Ligado em 24/12/2026 a pedido do Roque. Para desligar, troque para false.
+responder_comentarios_ligado: true
 comentarios_limite_dia: 30   # máximo de respostas automáticas em 24 horas
 
 # Mensagem automática para quem pede para falar com o Roque ou quando a IA passa para humano.
