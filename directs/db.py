@@ -195,7 +195,7 @@ def salvar_comentario(cid, midia, igsid, username, texto, palavra, status, erro=
 
 def respostas_ia_24h():
     with conexao() as c:
-        return c.execute("select count(*) from comentarios where palavra='IA' and status='respondido' and criado>?",
+        return c.execute("select count(*) from comentarios where palavra='IA' and resposta is not null and status!='erro' and criado>?",
                          (agora() - 86400,)).fetchone()[0]
 
 

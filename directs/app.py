@@ -242,18 +242,22 @@ def responder_duvida(cid, midia, igsid, user, texto, parent_id=None):
     av = ia.avaliar_comentario(texto, meta.legenda_midia(midia) if midia else "")
     if av["acao"] == "ignorar":
         return
-    if av["acao"] == "responder" and db.respostas_ia_24h() >= int(r.get("comentarios_limite_dia", 30)):
-        av = {**av, "acao": "avisar", "motivo": "limite diário de respostas automáticas atingido"}
-    if av["acao"] == "responder":
+    resposta = av["resposta"]
+    if resposta and db.respostas_ia_24h() >= int(r.get("comentarios_limite_dia", 30)):
+        resposta, av = "", {**av, "acao": "avisar", "motivo": "limite diário de respostas automáticas atingido"}
+    status, erro = ("respondido" if av["acao"] == "responder" else "para_voce"), None
+    publicada = None
+    if resposta:
+        # toda resposta pública sai assinada: quem lê tem que saber que foi a IA
+        publicada = f"{resposta}\n{r.get('assinatura_ia', '(Resposta da IA do Roque)')}"
         try:
-            meta.responder_comentario(cid, av["resposta"])
-            db.salvar_comentario(cid, midia, igsid, user, texto, "IA", "respondido", resposta=av["resposta"])
+            meta.responder_comentario(cid, publicada)
         except meta.ErroMeta as e:
-            db.salvar_comentario(cid, midia, igsid, user, texto, "IA", "erro", str(e), resposta=av["resposta"])
+            status, erro = "erro", str(e)
             avisar("Não consegui responder um comentário", f"@{user}: {e}"[:300])
-        return
-    db.salvar_comentario(cid, midia, igsid, user, texto, "IA", "para_voce", resposta=av["resposta"] or None)
-    avisar(f"Comentário de @{user} para você responder", f"{texto[:200]}\n({av['motivo'][:120]})")
+    db.salvar_comentario(cid, midia, igsid, user, texto, "IA", status, erro, resposta=publicada)
+    if av["acao"] == "avisar":
+        avisar(f"Comentário de @{user} para você responder", f"{texto[:200]}\n({av['motivo'][:120]})")
 
 
 # ------------------------------------------------------------------ painel

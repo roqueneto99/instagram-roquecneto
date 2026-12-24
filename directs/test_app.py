@@ -176,19 +176,29 @@ def test_duvida_simples_responde_em_publico(cli, monkeypatch):
     _liga_ia(monkeypatch, {"acao": "responder", "resposta": "Os dois fazem o básico bem.", "motivo": "simples"})
     comentario(cli, "d1", "Qual a diferença entre o Claude e o ChatGPT?")
     resp = [e for e in ENVIADOS if e[1] == "d1/replies"]
-    assert resp and resp[0][2]["params"]["message"] == "Os dois fazem o básico bem."
+    assert resp and resp[0][2]["params"]["message"].startswith("Os dois fazem o básico bem.")
+    assert "IA do Roque" in resp[0][2]["params"]["message"]  # sempre assinado
     assert not [e for e in ENVIADOS if e[1].endswith("/messages")]  # nada de direct
     comentario(cli, "d1", "Qual a diferença entre o Claude e o ChatGPT?")  # webhook repetido
     assert len([e for e in ENVIADOS if e[1].endswith("/replies")]) == 1
     assert "Os dois fazem" in cli.get("/painel/comentarios", auth=AUTH).text
 
 
-def test_duvida_dificil_avisa_e_nao_responde(cli, monkeypatch):
+def test_assunto_do_roque_avisa_e_da_retorno_curto(cli, monkeypatch):
     avisos = []
-    _liga_ia(monkeypatch, {"acao": "avisar", "resposta": "", "motivo": "pede opinião"})
+    _liga_ia(monkeypatch, {"acao": "avisar", "resposta": "O Roque vai ver e te responde.", "motivo": "comercial"})
     monkeypatch.setattr(A, "avisar", lambda *a, **k: avisos.append(a))
     comentario(cli, "d2", "Você faz consultoria para empresa?")
-    assert not [e for e in ENVIADOS if e[1].endswith("/replies")] and avisos
+    resp = [e for e in ENVIADOS if e[1] == "d2/replies"]
+    assert avisos and resp and "IA do Roque" in resp[0][2]["params"]["message"]
+
+
+def test_ofensa_so_avisa(cli, monkeypatch):
+    avisos = []
+    _liga_ia(monkeypatch, {"acao": "avisar", "resposta": "", "motivo": "provocação"})
+    monkeypatch.setattr(A, "avisar", lambda *a, **k: avisos.append(a))
+    comentario(cli, "d9", "isso é tudo mentira, seu picareta", de="901")
+    assert avisos and not [e for e in ENVIADOS if e[1].endswith("/replies")]
 
 
 def test_elogio_e_resposta_de_resposta_ficam_sem_resposta(cli, monkeypatch):
