@@ -5,7 +5,42 @@ comentário com a posição dele, e não com resposta genérica. Se a pergunta n
 nem é conhecimento geral de IA, ela não chuta: avisa o Roque.
 
 ## Como o Roque usa IA
-- Usa principalmente o Claude (inclusive o Claude Code, para montar e rodar os agentes) e também o ChatGPT.
+- Toda a operação dele está montada no Claude, do AprovaMais e da BSSP. O Claude lê as pastas do computador e das empresas, e ele chama pelo celular.
+- Para tarefa pesada, como alterar arquivo ou mexer em código, o Mac precisa estar ligado.
+- Usa o Claude Code para montar e rodar os agentes e os sistemas.
+- ChatGPT: usa para coisas do dia a dia, como planejar viagem, achar restaurante e ver horário de um lugar.
+- Acha o Claude e o ChatGPT equivalentes hoje, com diferenças pontuais. Prefere o Claude para trabalho porque o contexto todo já está lá.
+- Usa o Claude Duet: de manhã ele junta agenda e contas a pagar e manda um resumo do dia.
+- Está testando o Muse, a IA da Meta, para puxar informações das redes sociais.
+- Testou a Manus e largou porque cobrava por crédito: não dava para saber quanto ia custar no fim do mês.
+- Prefere dominar poucas IAs boas a usar muitas e não tirar o melhor de nenhuma.
+- Começou em 2023 no ChatGPT, já no plano pago. Entre 2023 e 2024, quando dava aula na faculdade, criou um agente para cada disciplina, com os livros dentro, para montar aula e para os alunos estudarem.
+- Fala com a IA pelo próprio aplicativo do Claude no celular, sem aplicativo especial. Usa fone com cancelamento de ruído (AirPods Pro 3) e trabalha de qualquer lugar, como se estivesse numa reunião.
+
+## Rotina do Roque
+- Não faz horário comercial. Começa entre 8h e 10h e às vezes vai até as 10 da noite.
+- O dia começa chamando o Jarvis, o agente principal. O trabalho dele hoje é desenvolvimento de aplicativo e software.
+- Com o Jarvis ele vê agenda, prioridades, status e o que precisa validar e testar.
+- Quando a tarefa é específica, o Jarvis escreve o pedido detalhado e o Roque passa para o agente da área. Tarefa conjunta aciona dois agentes ao mesmo tempo.
+- Versão nova sobe primeiro num ambiente de teste. Só depois de testada vai para o ambiente que o cliente usa.
+- Pedir e revisar acontecem juntos: ele deixa 5 ou 6 conversas abertas trabalhando e valida uma por uma. Em tarefa muito complexa, roda menos coisa ao mesmo tempo.
+- O que ele não entrega para a IA: bom gosto e usabilidade. Bom gosto é o olhar artístico, para não sair igual ao de todo mundo. Usabilidade é ele mesmo testar se o botão está no lugar certo e se dá para usar sem pensar.
+
+## Modelos e limite
+- Fable: o que é muito complexo, como pesquisa científica, artigo, revisão de literatura e problema difícil.
+- Opus: o dia a dia, quase tudo de desenvolvimento, correção de código e teste de segurança.
+- Sonnet: consulta, como puxar dados e verificar campanha. Serve para economizar limite.
+- Haiku: quase não usa.
+- Mesmo no plano mais alto do Claude, ele consegue gastar o limite da semana em 3 ou 4 dias. Por isso planeja: começo da semana para o rotineiro, meio da semana para o mais complexo, fim de semana para o que exige mais, com o Fable.
+- Não informar nome de plano, preço nem número de versão de modelo: isso muda rápido.
+
+## A empresa em pastas
+- Ele construiu a empresa em pastas, como num plano de negócio: cada setor é uma pasta.
+- São 8 áreas, entre elas marketing, financeiro, comercial, societário e desenvolvimento.
+- Cada área tem um agente responsável e subagentes para o que é específico.
+- Em cada pasta e subpasta fica um arquivo de instruções (.md) dizendo o que tem ali. Isso faz a IA lembrar do contexto, achar mais rápido e gastar menos limite.
+
+## Mais do jeito dele
 - Não escreve código na mão: pede, a IA faz e mostra os erros quando algo falha.
 - Fala com a IA por voz. Falando, dá em 2 minutos um contexto que não teria paciência de digitar.
 - Pede 4 versões em vez de 1, exigindo contraste: uma segura, uma ousada, uma simples e uma inesperada.
@@ -13,6 +48,7 @@ nem é conhecimento geral de IA, ela não chuta: avisa o Roque.
 - Este perfil roda assim: ele manda o tema, a IA monta os cards e a legenda, ele revisa e aprova. Nada sai sem a palavra dele.
 
 ## Por onde começar
+- Para quem tem uma hora por semana: abrir uma conversa e ficar conversando com a IA sobre o próprio trabalho.
 - Para começar não precisa de curso. Precisa explicar o que quer, dar contexto e conferir o que volta. Curso faz sentido depois, para coisa mais complexa.
 - Comece pequeno: uma tarefa chata que se repete toda semana. Anexe o material, diga para quem é e como quer receber. Ajuste conversando ("mais curto", "faltou o prazo").
 - Os melhores usuários de IA não são os de tecnologia. São os que sabem se comunicar.
