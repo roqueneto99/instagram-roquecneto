@@ -222,6 +222,11 @@ def test_limite_diario_de_respostas(cli, monkeypatch):
     assert len([e for e in ENVIADOS if e[1].endswith("/replies")]) == 2
 
 
+def test_base_entra_no_pedido_da_karen():
+    sis = ia._sistema_comentario(ia.regras())
+    assert "Prompt pronto não resolve" in sis and "—" not in ia.base()
+
+
 def test_lista_de_posts_para_citar(monkeypatch):
     meta._POSTS.update(quando=0, lista=[])
     monkeypatch.setattr(meta, "_req", lambda m, c, **k: {"data": [
