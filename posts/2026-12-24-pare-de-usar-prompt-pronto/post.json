@@ -1,12 +1,16 @@
 {
-  "status": "aprovado",
+  "status": "publicado",
   "tipo": "reels",
   "video": "video.mp4",
   "legenda": "Prompt pronto não funciona. Contexto funciona.\n\nAntes de pedir, conte para a IA: quem você é, para quem é o trabalho e como é um resultado bom.\n\nUse o microfone. Falando, você dá em 2 minutos um contexto que não teria paciência de digitar.\n\nVocê fala ou digita com a IA?\n\n#inteligenciaartificial #ia #prompt #chatgpt #produtividade",
   "capa": "capa.jpg",
   "agendado_para": "2026-12-24T17:00:00-03:00",
   "linkedin": {
-    "status": "aprovado",
-    "agendado_para": "2026-12-24T17:00:00-03:00"
-  }
+    "status": "erro",
+    "agendado_para": "2026-12-24T17:00:00-03:00",
+    "erro": "GET https://api.linkedin.com/v2/userinfo: 401 {\"status\":401,\"serviceErrorCode\":65602,\"code\":\"EXPIRED_ACCESS_TOKEN\",\"message\":\"The token used in the request has expired\"}"
+  },
+  "media_id": "18103254830479714",
+  "link": "https://www.instagram.com/reel/DhWCADpshCH/",
+  "publicado_em": "2026-12-24T20:11:58+00:00"
 }
