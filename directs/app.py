@@ -198,19 +198,19 @@ def tratar_comentario(conta, v):
     de = v.get("from", {}) or {}
     if not cid or str(de.get("id")) == conta or db.comentario_existe(cid):
         return
-    if not ia.regras().get("comentou_recebeu_ligado", True):
-        return  # comentou, recebeu desligado em regras.yaml
     texto = v.get("text", "")
     midia = (v.get("media") or {}).get("id")
+    igsid, user = str(de.get("id")), de.get("username")
     palavras = _normal(texto).split()
     regra = None
-    for p in ia.regras().get("palavras_chave", []):
-        if _normal(p["palavra"]).strip() in palavras and (not p.get("posts") or midia in [str(x) for x in p["posts"]]):
-            regra = p
-            break
+    if ia.regras().get("comentou_recebeu_ligado", True):  # false = comentou, recebeu desligado
+        for p in ia.regras().get("palavras_chave", []):
+            if _normal(p["palavra"]).strip() in palavras and (not p.get("posts") or midia in [str(x) for x in p["posts"]]):
+                regra = p
+                break
     if not regra:
-        return  # comentário comum não é guardado
-    igsid, user = str(de.get("id")), de.get("username")
+        responder_duvida(cid, midia, igsid, user, texto, v.get("parent_id"))
+        return
     palavra = regra["palavra"].upper()
     if db.ja_recebeu_palavra(igsid, palavra):
         db.salvar_comentario(cid, midia, igsid, user, texto, palavra, "ja_respondido")
@@ -229,6 +229,31 @@ def tratar_comentario(conta, v):
     except meta.ErroMeta as e:
         db.salvar_comentario(cid, midia, igsid, user, texto, palavra, "erro", str(e))
         avisar("Comentou, recebeu falhou", f"@{user}: {e}"[:300])
+
+
+def responder_duvida(cid, midia, igsid, user, texto, parent_id=None):
+    """Resposta pública da IA a dúvida simples em comentário. Só roda com
+    responder_comentarios_ligado: true em regras.yaml. Comentário comum não é guardado."""
+    r = ia.regras()
+    if not r.get("responder_comentarios_ligado", False):
+        return
+    if parent_id or len(texto.strip()) < 8:
+        return  # resposta dentro de uma conversa ou comentário curto demais: não entra
+    av = ia.avaliar_comentario(texto, meta.legenda_midia(midia) if midia else "")
+    if av["acao"] == "ignorar":
+        return
+    if av["acao"] == "responder" and db.respostas_ia_24h() >= int(r.get("comentarios_limite_dia", 30)):
+        av = {**av, "acao": "avisar", "motivo": "limite diário de respostas automáticas atingido"}
+    if av["acao"] == "responder":
+        try:
+            meta.responder_comentario(cid, av["resposta"])
+            db.salvar_comentario(cid, midia, igsid, user, texto, "IA", "respondido", resposta=av["resposta"])
+        except meta.ErroMeta as e:
+            db.salvar_comentario(cid, midia, igsid, user, texto, "IA", "erro", str(e), resposta=av["resposta"])
+            avisar("Não consegui responder um comentário", f"@{user}: {e}"[:300])
+        return
+    db.salvar_comentario(cid, midia, igsid, user, texto, "IA", "para_voce", resposta=av["resposta"] or None)
+    avisar(f"Comentário de @{user} para você responder", f"{texto[:200]}\n({av['motivo'][:120]})")
 
 
 # ------------------------------------------------------------------ painel
@@ -397,8 +422,9 @@ def comentarios(_=Depends(autenticar)):
     corpo = f'<h2>Comentou, recebeu</h2><p class="meta">Palavras ativas: {_e(pal)}. Edite em directs/regras.yaml.</p>'
     for c in db.ultimos_comentarios():
         erro = f'<div class="erro">{_e(c["erro"])}</div>' if c["erro"] else ""
+        resp = f'<div class="meta">Resposta: {_e(c["resposta"])}</div>' if c["resposta"] else ""
         corpo += f"""<div class="card"><b>@{_e(c['username'])}</b> <span class="tag">{_e(c['palavra'])}</span>
-<span class="tag">{_e(c['status'])}</span><span class="meta">{_hora(c['criado'])}</span><div class="ultima">{_e(c['texto'])}</div>{erro}</div>"""
+<span class="tag">{_e(c['status'])}</span><span class="meta">{_hora(c['criado'])}</span><div class="ultima">{_e(c['texto'])}</div>{resp}{erro}</div>"""
     return _pagina("Comentários", corpo)
 
 

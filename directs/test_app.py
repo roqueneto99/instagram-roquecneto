@@ -156,6 +156,75 @@ def test_comentou_recebeu(cli, monkeypatch):
     assert "maria" in cli.get("/painel/comentarios", auth=AUTH).text
 
 
+def _liga_ia(monkeypatch, av):
+    r = ia.regras()
+    monkeypatch.setattr(ia, "regras", lambda: {**r, "comentou_recebeu_ligado": False, "responder_comentarios_ligado": True,
+                                               "comentarios_limite_dia": 2})
+    monkeypatch.setattr(ia, "avaliar_comentario", lambda texto, legenda="", cliente=None: av)
+
+
+def test_duvida_em_comentario_desligado(cli, monkeypatch):
+    monkeypatch.setattr(ia, "avaliar_comentario", lambda *a, **k: pytest.fail("não devia chamar a IA"))
+    comentario(cli, "d0", "Qual a diferença entre o Claude e o ChatGPT?")
+    assert not ENVIADOS
+
+
+def test_duvida_simples_responde_em_publico(cli, monkeypatch):
+    _liga_ia(monkeypatch, {"acao": "responder", "resposta": "Os dois fazem o básico bem.", "motivo": "simples"})
+    comentario(cli, "d1", "Qual a diferença entre o Claude e o ChatGPT?")
+    resp = [e for e in ENVIADOS if e[1] == "d1/replies"]
+    assert resp and resp[0][2]["params"]["message"] == "Os dois fazem o básico bem."
+    assert not [e for e in ENVIADOS if e[1].endswith("/messages")]  # nada de direct
+    comentario(cli, "d1", "Qual a diferença entre o Claude e o ChatGPT?")  # webhook repetido
+    assert len([e for e in ENVIADOS if e[1].endswith("/replies")]) == 1
+    assert "Os dois fazem" in cli.get("/painel/comentarios", auth=AUTH).text
+
+
+def test_duvida_dificil_avisa_e_nao_responde(cli, monkeypatch):
+    avisos = []
+    _liga_ia(monkeypatch, {"acao": "avisar", "resposta": "", "motivo": "pede opinião"})
+    monkeypatch.setattr(A, "avisar", lambda *a, **k: avisos.append(a))
+    comentario(cli, "d2", "Você faz consultoria para empresa?")
+    assert not [e for e in ENVIADOS if e[1].endswith("/replies")] and avisos
+
+
+def test_elogio_e_resposta_de_resposta_ficam_sem_resposta(cli, monkeypatch):
+    _liga_ia(monkeypatch, {"acao": "ignorar", "resposta": "", "motivo": "elogio"})
+    comentario(cli, "d3", "Muito bom o conteúdo, parabéns!")
+    assert not [e for e in ENVIADOS if e[1].endswith("/replies")]
+    _liga_ia(monkeypatch, {"acao": "responder", "resposta": "Sim.", "motivo": "x"})
+    corpo = json.dumps({"object": "instagram", "entry": [{"id": "999", "time": 1, "changes": [{"field": "comments", "value": {
+        "id": "d4", "parent_id": "d1", "from": {"id": "333", "username": "ze"}, "text": "mas e o Gemini, serve também?",
+        "media": {"id": "555"}}}]}]}).encode()
+    cli.post("/webhook", content=corpo, headers={"x-hub-signature-256": assinar(corpo)})
+    assert not [e for e in ENVIADOS if e[1].endswith("/replies")]
+
+
+def test_limite_diario_de_respostas(cli, monkeypatch):
+    _liga_ia(monkeypatch, {"acao": "responder", "resposta": "Resposta curta.", "motivo": "simples"})
+    with db.conexao() as c:
+        c.execute("delete from comentarios where palavra='IA'")
+    for i in range(4):
+        comentario(cli, f"l{i}", "Como eu começo a usar IA no trabalho?", de=str(400 + i))
+    assert len([e for e in ENVIADOS if e[1].endswith("/replies")]) == 2
+
+
+def test_resposta_com_link_ou_vazia_nao_sai_sozinha():
+    class Falso:
+        def __init__(self, txt):
+            self.messages = self
+            self._t = txt
+
+        def create(self, **k):
+            return type("M", (), {"content": [type("B", (), {"type": "text", "text": self._t})()]})()
+
+    assert ia.avaliar_comentario("x?", cliente=Falso('{"acao":"responder","resposta":"veja https://x.com"}'))["acao"] == "avisar"
+    assert ia.avaliar_comentario("x?", cliente=Falso('{"acao":"responder","resposta":""}'))["acao"] == "avisar"
+    assert ia.avaliar_comentario("x?", cliente=Falso("sem json"))["acao"] == "avisar"
+    ok = ia.avaliar_comentario("x?", cliente=Falso('{"acao":"responder","resposta":"Sim — funciona."}'))
+    assert ok["acao"] == "responder" and "—" not in ok["resposta"]
+
+
 def test_janela_24h(cli, monkeypatch):
     monkeypatch.setattr(ia, "sugerir", sugestao("outro"))
     dm(cli, "f1", "oi", sender="777")

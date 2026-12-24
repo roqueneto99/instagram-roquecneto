@@ -45,9 +45,10 @@ create table if not exists comentarios (
   username text,
   texto text,
   palavra text,
-  status text,                     -- ignorado | enviado | erro | ja_respondido
+  status text,                     -- enviado | erro | ja_respondido | respondido | para_voce
   erro text,
-  criado integer
+  criado integer,
+  resposta text                    -- o que a IA respondeu (ou sugeriu) em público
 );
 create table if not exists config (chave text primary key, valor text);
 """
@@ -70,6 +71,8 @@ def iniciar():
         os.makedirs(pasta, exist_ok=True)
     with conexao() as c:
         c.executescript(ESQUEMA)
+        if "resposta" not in [x[1] for x in c.execute("pragma table_info(comentarios)")]:
+            c.execute("alter table comentarios add column resposta text")  # banco criado antes desta coluna
 
 
 def agora():
@@ -182,10 +185,18 @@ def comentario_existe(cid):
         return c.execute("select 1 from comentarios where id=?", (cid,)).fetchone() is not None
 
 
-def salvar_comentario(cid, midia, igsid, username, texto, palavra, status, erro=None):
+def salvar_comentario(cid, midia, igsid, username, texto, palavra, status, erro=None, resposta=None):
     with conexao() as c:
-        c.execute("""insert or replace into comentarios values(?,?,?,?,?,?,?,?,?)""",
-                  (cid, midia, igsid, username, texto, palavra, status, erro, agora()))
+        c.execute("""insert or replace into comentarios
+                     (id, midia, igsid, username, texto, palavra, status, erro, criado, resposta)
+                     values(?,?,?,?,?,?,?,?,?,?)""",
+                  (cid, midia, igsid, username, texto, palavra, status, erro, agora(), resposta))
+
+
+def respostas_ia_24h():
+    with conexao() as c:
+        return c.execute("select count(*) from comentarios where palavra='IA' and status='respondido' and criado>?",
+                         (agora() - 86400,)).fetchone()[0]
 
 
 def ja_recebeu_palavra(igsid, palavra):

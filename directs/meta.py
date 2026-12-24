@@ -84,6 +84,14 @@ def responder_comentario(comment_id, texto):
     return _req("POST", f"{comment_id}/replies", params={"message": texto})
 
 
+def legenda_midia(media_id):
+    """Legenda do post, para a IA saber do que o comentário está falando."""
+    try:
+        return _req("GET", str(media_id), params={"fields": "caption"}).get("caption", "")
+    except ErroMeta:
+        return ""
+
+
 def perfil(igsid):
     try:
         return _req("GET", igsid, params={"fields": "name,username"})
