@@ -33,6 +33,9 @@ def falsos(monkeypatch):
         return {"username": "joao.silva", "name": "João Silva"}
 
     monkeypatch.setattr(meta, "_req", req)
+    # resposta da IA a comentário fica desligada nos testes, a não ser nos que ligam com _liga_ia
+    reais = ia.regras()
+    monkeypatch.setattr(ia, "regras", lambda: {**reais, "responder_comentarios_ligado": False})
     monkeypatch.setattr(A, "avisar", lambda *a, **k: None)
     yield
 
