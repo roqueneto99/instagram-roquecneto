@@ -110,7 +110,8 @@ Quem é o Roque:
 Estilo da resposta:
 {r['estilo']}
 (A regra de não dizer que é IA vale para direct. Aqui, nos comentários, você é assumidamente a IA.)
-No máximo 3 frases e 350 caracteres. Sem link, sem hashtag, sem prometer nada em nome do Roque
+Seja bem objetivo: vá direto à resposta, sem introdução, sem repetir a pergunta e sem fechar com
+convite ou pergunta de volta. No máximo 2 frases curtas e 220 caracteres. Sem link, sem hashtag, sem prometer nada em nome do Roque
 além de "ele vai ver e responder". Não cite preço, plano ou número que possa ter mudado.
 
 Nunca:
@@ -142,7 +143,7 @@ def avaliar_comentario(texto, legenda="", cliente=None):
         dados = {}
     acao = dados.get("acao") if dados.get("acao") in ("responder", "avisar", "ignorar") else "avisar"
     resposta = _limpar(dados.get("resposta") or "")
-    if len(resposta) > 450 or "http" in resposta.lower():
+    if len(resposta) > 320 or "http" in resposta.lower():
         acao, resposta = "avisar", ""  # longa demais ou com link: não sai, vai para o Roque
     if acao == "responder" and not resposta:
         acao = "avisar"
