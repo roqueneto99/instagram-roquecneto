@@ -55,6 +55,7 @@ Em Settings > Secrets and variables > Actions:
 | `IG_USER_ID` | o `user_id` do passo anterior |
 | `IG_ACCESS_TOKEN` | o token |
 | `GH_PAT` | token fine-grained do GitHub só deste repo, com "Secrets: Read and write" (usado para renovar o token todo mês) |
+| `GH_DISPATCH_TOKEN` | fica no Railway (serviço directs), não no GitHub: token fine-grained só deste repo, com "Actions: Read and write". Com ele o Railway aciona o publicador a cada 15 minutos, na hora certa |
 
 Opcional: a variável `IG_API_VERSION` (padrão `v23.0`) se a Meta descontinuar essa versão.
 

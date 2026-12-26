@@ -39,6 +39,7 @@ async def _inicio():
     if db.get("modo") is None:
         db.put("modo", "rascunho")
     asyncio.create_task(_rotina_token())
+    asyncio.create_task(_rotina_publicador())
 
 
 async def _rotina_token():
@@ -53,6 +54,47 @@ async def _rotina_token():
             log.warning("falha ao renovar token: %s", e)
             avisar("Falha ao renovar o token do Instagram", str(e))
         await asyncio.sleep(6 * 3600)
+
+
+# ------------------------------------------------------------------ publicador
+REPO_PUBLICADOR = "roqueneto99/instagram-roquecneto"
+
+
+def segundos_ate_proximo_quarto(agora=None):
+    """Segundos até o próximo minuto 0, 15, 30 ou 45, mais 20 s de folga."""
+    agora = agora or datetime.now(timezone.utc)
+    passado = (agora.minute % 15) * 60 + agora.second + agora.microsecond / 1e6
+    return 15 * 60 - passado + 20
+
+
+async def disparar_publicador():
+    """Aciona o publicar.yml no GitHub. O cron de lá atrasa horas; aqui sai na hora.
+    Precisa da variável GH_DISPATCH_TOKEN (token fine-grained só deste repo, Actions: Read and write)."""
+    token = os.environ.get("GH_DISPATCH_TOKEN")
+    if not token:
+        return None
+    async with httpx.AsyncClient(timeout=20) as c:
+        r = await c.post(
+            f"https://api.github.com/repos/{REPO_PUBLICADOR}/actions/workflows/publicar.yml/dispatches",
+            headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"},
+            json={"ref": "main"})
+    db.put("publicador_ultimo", {"quando": db.agora(), "status": r.status_code})
+    return r.status_code
+
+
+async def _rotina_publicador():
+    """A cada 15 minutos (0, 15, 30, 45) aciona o publicador, se houver token."""
+    if not os.environ.get("GH_DISPATCH_TOKEN"):
+        log.info("GH_DISPATCH_TOKEN ausente: o publicador segue só pelo cron do GitHub")
+        return
+    while True:
+        await asyncio.sleep(segundos_ate_proximo_quarto())
+        try:
+            st = await disparar_publicador()
+            if st != 204:
+                log.warning("publicador: o GitHub respondeu %s", st)
+        except Exception as e:  # noqa: BLE001
+            log.warning("publicador: falha ao acionar: %s", type(e).__name__)
 
 
 # ------------------------------------------------------------------ avisos

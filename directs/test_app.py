@@ -302,3 +302,17 @@ def test_ia_le_json_e_tira_travessao():
 
     s = ia.sugerir([{"direcao": "entrada", "texto": "link do mba?"}], cliente=Cli())
     assert s["categoria"] == "mba" and "—" not in s["resposta"]
+
+
+def test_proximo_quarto():
+    from datetime import datetime, timezone
+    f = A.segundos_ate_proximo_quarto
+    assert f(datetime(2026, 12, 26, 11, 59, 0, tzinfo=timezone.utc)) == 80
+    assert f(datetime(2026, 12, 26, 12, 0, 0, tzinfo=timezone.utc)) == 920
+    assert f(datetime(2026, 12, 26, 12, 14, 50, tzinfo=timezone.utc)) == 30
+
+
+def test_publicador_sem_token_nao_chama(monkeypatch):
+    import asyncio
+    monkeypatch.delenv("GH_DISPATCH_TOKEN", raising=False)
+    assert asyncio.run(A.disparar_publicador()) is None
