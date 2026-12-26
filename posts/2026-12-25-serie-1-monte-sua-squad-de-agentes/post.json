@@ -1,8 +1,11 @@
 {
-  "status": "aprovado",
+  "status": "publicado",
   "tipo": "reels",
   "video": "video.mp4",
   "legenda": "Parte 1 de 4. Squad de agentes parece coisa de empresa grande. Não é.\n\nUm agente é a IA com uma função fixa e as instruções guardadas. Comece por um só, na tarefa que você mais repete.\n\nNa parte 2: por que eu trato IA como ferramenta.\n\nQual seria o seu primeiro agente?\n\n#inteligenciaartificial #ia #agentesdeia #claude #produtividade",
   "capa": "capa.jpg",
-  "agendado_para": "2026-12-26T09:00:00-03:00"
+  "agendado_para": "2026-12-26T09:00:00-03:00",
+  "media_id": "17936879967165895",
+  "link": "https://www.instagram.com/reel/DhaTgquRuAG/",
+  "publicado_em": "2026-12-26T12:01:58+00:00"
 }
