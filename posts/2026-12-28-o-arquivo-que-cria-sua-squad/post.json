@@ -1,8 +1,11 @@
 {
-  "status": "aprovado",
+  "status": "publicado",
   "tipo": "reels",
   "video": "video.mp4",
   "legenda": "Uma squad de agentes começa num arquivo de texto.\n\nPeça pra sua IA montar a estrutura. Depois entra a parte que só você faz: contar o que cada área faz, onde trava e o que dá problema no dia a dia.\n\nPeça também pra ela guardar isso por escrito. É o que faz o agente começar sabendo, em vez de começar do zero toda vez.\n\nQual área do seu trabalho você passaria primeiro pra um agente?\n\n#inteligenciaartificial #ia #agentesdeia #claude #produtividade",
   "capa": "capa.jpg",
-  "agendado_para": "2026-12-30T18:30:00-03:00"
+  "agendado_para": "2026-12-30T18:30:00-03:00",
+  "media_id": "18142730254640197",
+  "link": "https://www.instagram.com/reel/DhloNSMNGql/",
+  "publicado_em": "2026-12-30T21:34:43+00:00"
 }
