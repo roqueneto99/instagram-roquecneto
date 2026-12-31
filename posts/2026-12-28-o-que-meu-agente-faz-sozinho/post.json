@@ -1,8 +1,11 @@
 {
-  "status": "aprovado",
+  "status": "publicado",
   "tipo": "reels",
   "video": "video.mp4",
   "legenda": "Tem trabalho que só aparece quando dá errado: segurança, banco de dados, teste, atualização.\n\nÉ o tipo de tarefa boa pra deixar com um agente. Ele olha todo dia, do mesmo jeito, e só me chama quando precisa de decisão.\n\nPra começar, escolha uma coisa que você confere sempre e peça pra IA conferir por você e avisar se algo mudou.\n\nO que você deixaria um agente vigiar?\n\n#inteligenciaartificial #ia #agentesdeia #claude #produtividade",
   "capa": "capa.jpg",
-  "agendado_para": "2026-12-31T12:00:00-03:00"
+  "agendado_para": "2026-12-31T12:00:00-03:00",
+  "media_id": "18092246207707367",
+  "link": "https://www.instagram.com/reel/DhngR2rt_mI/",
+  "publicado_em": "2026-12-31T15:03:59+00:00"
 }
